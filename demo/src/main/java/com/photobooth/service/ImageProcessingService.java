@@ -32,6 +32,7 @@ public class ImageProcessingService {
     private static final Logger log = LoggerFactory.getLogger(ImageProcessingService.class);
 
     private final PhotoStorageRepository photoStorage;
+    private final PhotoNotificationService photoNotification;
     private final Path overlayPath;
 
     // Loaded once at startup and reused. Safe to share: we only ever READ from
@@ -40,8 +41,10 @@ public class ImageProcessingService {
     private BufferedImage overlay;
 
     public ImageProcessingService(PhotoStorageRepository photoStorage,
+                                  PhotoNotificationService photoNotification,
                                   PhotoboothProperties props) {
         this.photoStorage = photoStorage;
+        this.photoNotification = photoNotification;
         this.overlayPath = Paths.get(props.overlayPath());
     }
 
@@ -72,6 +75,12 @@ public class ImageProcessingService {
         BufferedImage composite = compose(photo);
         String id = photoStorage.save(composite);
         log.info("Processed {} -> photo id={}", sourceCapture.getFileName(), id);
+
+        // Direct call, chosen for simplicity: the pipeline is short and there is
+        // exactly one consumer. Publishing a Spring ApplicationEvent here would
+        // decouple processing from delivery and is the obvious future refactor
+        // if a second consumer (printing, an archive log) ever appears.
+        photoNotification.notifyPhotoReady(id);
         return id;
     }
 

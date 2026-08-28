@@ -1,0 +1,333 @@
+/* Magazine-cover aesthetic: near-black paper, warm white ink, one loud accent.
+   Type is Helvetica-first to match the masthead baked into the overlay PNG. */
+
+:root {
+  --ink: #f5f2ec;
+  --paper: #0a0a0b;
+  --paper-2: #141416;
+  --muted: #9a978f;
+  --accent: #ffd600;
+  --danger: #ff6b57;
+  --radius: 14px;
+  --display-font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display-font);
+  -webkit-font-smoothing: antialiased;
+  /* The booth UI is tap-only; stop iOS double-tap zoom fighting the buttons. */
+  touch-action: manipulation;
+}
+
+/* ---------- shared type ---------- */
+
+.kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.kicker.error {
+  color: var(--danger);
+}
+
+.display {
+  margin: 0;
+  font-size: clamp(1.9rem, 7vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.body {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* Quiet secondary line — the auto-release countdown and reassurance text.
+   Deliberately low-contrast: it should inform, not compete with the CTA. */
+.note {
+  margin: 2px 0 0;
+  color: #6f6c66;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* ---------- guest (phone) ---------- */
+
+.guest {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+}
+
+.stack {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.cta {
+  width: 100%;
+  /* 60px: comfortably above the ~44px minimum tap target, because guests tap
+     this one-handed, at night, holding a drink. */
+  min-height: 60px;
+  margin-top: 6px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #17150a;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.2s ease;
+}
+
+.cta:active {
+  transform: scale(0.97);
+  filter: brightness(0.92);
+}
+
+.ghost {
+  width: 100%;
+  min-height: 50px;
+  border: 1px solid #33322f;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ghost:active {
+  background: var(--paper-2);
+}
+
+.result {
+  width: 100%;
+  border-radius: var(--radius);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  animation: reveal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* The "how many ahead" figure. Big enough to read at a glance from across a
+   room, so a guest can see their turn approaching without staring. */
+.queue-number {
+  font-size: clamp(5.5rem, 30vw, 9rem);
+  font-weight: 800;
+  line-height: 0.9;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- countdown ---------- */
+
+.countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.count {
+  font-size: clamp(9rem, 45vw, 15rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  animation: pop 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ---------- kiosk (big screen) ---------- */
+
+.kiosk {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 4vmin;
+  background: radial-gradient(circle at 50% 30%, #1b1b1f 0%, var(--paper) 70%);
+}
+
+.idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.4vmin;
+  text-align: center;
+}
+
+.hero {
+  margin: 0;
+  font-size: clamp(3rem, 11vmin, 8rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+
+.qr {
+  width: min(30vmin, 300px);
+  padding: 3%;
+  border-radius: 12px;
+  background: #fff;
+  image-rendering: pixelated; /* keep the modules crisp when scaled up */
+}
+
+.qr-large {
+  width: min(38vmin, 420px);
+}
+
+.reveal {
+  width: 100%;
+  max-width: 1500px;
+  display: grid;
+  /* `auto` lets the photo column shrink to the image's real width. With a 1fr
+     column the portrait photo is height-limited, so it floats in the middle of
+     an over-wide column and leaves an awkward gap before the QR panel. */
+  grid-template-columns: auto minmax(260px, 360px);
+  justify-content: center;
+  align-items: center;
+  gap: 6vmin;
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.reveal-photo {
+  max-width: 100%;
+  max-height: 88dvh;
+  border-radius: var(--radius);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+  animation: reveal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.reveal-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2vmin;
+  text-align: left;
+}
+
+/* A kiosk screen may well be portrait; stack rather than squeeze. */
+@media (max-aspect-ratio: 1/1) {
+  .reveal {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .reveal-side {
+    align-items: center;
+    text-align: center;
+  }
+
+  .reveal-photo {
+    max-height: 62dvh;
+  }
+}
+
+.link-dot {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  opacity: 0.5;
+}
+
+.link-dot.on {
+  background: #43d17a;
+  opacity: 0.35;
+}
+
+/* ---------- spinner ---------- */
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #2c2b28;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+/* ---------- motion ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(18px);
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
